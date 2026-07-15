@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turistando pelo SP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/turn.js/3/turn.min.js"></script>
+
+    <style>
+        /* Variáveis de Cores para Temas */
+        :root {
+            --bg-color: #f0f2f5;
+            --text-color: #333333;
+            --header-bg: #ffffff;
+            --footer-bg: #1a1a1a;
+            --footer-text: #ffffff;
+            --book-bg: #ffffff;
+            --book-shadow: rgba(0, 0, 0, 0.2);
+            --primary-color:#2e3c50;
+            --chat-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #f0f2f5;
+            --header-bg: #1e1e1e;
+            --footer-bg: #0d0d0d;
+            --footer-text: #aaaaaa;
+            --book-bg: #1e1e1e;
+            --book-shadow: rgba(0, 0, 0, 0.6);
+            --primary-color: #2e3c50;
+            --chat-bg: #2d2d2d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- CABEÇALHO --- */
+        header {
+            background-color: var(--header-bg);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        /* --- ÁREA PRINCIPAL DO FLIPBOOK --- */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        #flipbook-container {
+            width: 800px;
+            height: 500px;
+            position: relative;
+        }
+
+        #my-flipbook {
+            width: 100%;
+            height: 100%;
+            box-shadow: 0 10px 30px var(--book-shadow);
+        }
+
+        /* Estilização das Páginas */
+        .page {
+            background-color: var(--book-bg);
+            padding: 30px;
+            overflow-y: auto;
+            border-left: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .page h2 {
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            font-size: 24px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+        }
+
+        .page p {
+            line-height: 1.5;
+            font-size: 13.5px;
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        /* Imagens Internas */
+        .book-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Estilo da Capa (Pág 1) */
+        .capa {
+            background: linear-gradient(#2e3c50(0,0,0,0.4), #aaaaaa(0,0,0,0.6)),
+            background-size: cover;
+            background-position: center;
+            color: white !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .capa h1 {
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+        }
+
+        .capa p {
+            font-size: 16px;
+            text-align: center;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.7);
+        }
+
+        /* Pontos Turísticos (Pág 3) */
+        .grid-turismo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .ponto-card {
+            background: rgba(0,0,0,0.03);
+            padding: 8px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .ponto-card h4 {
+            font-weight: 600;
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+
+        /* Sobre Jullia (Pág 4) */
+        .perfil-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .perfil-img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .perfil-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Controles de Navegação */
+        .nav-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .nav-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* --- RODAPÉ --- */
+        footer {
+            background-color: var(--footer-bg);
+            color: var(--footer-text);
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-icons a {
+            color: var(--footer-text);
+            font-size: 22px;
+            transition: color 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary-color);
+        }
+
+        .signature {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* --- CHATBOT --- */
+        #chatbot-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1001;
+        }
+
+        #chat-circle {
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        #chat-window {
+            width: 350px;
+            height: 450px;
+            background-color: var(--chat-bg);
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+            position: absolute;
+            bottom: 75px;
+            right: 0;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .chat-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .voice-selectors {
+            display: flex;
+            gap: 5px;
+        }
+
+        .voice-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .voice-btn.active {
+            background: white;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg {
+            max-width: 80%;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .msg.bot {
+            background-color: rgba(0,0,0,0.05);
+            align-self: flex-start;
+        }
+
+        .msg.user {
+            background-color: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+        }
+
+        .chat-input-area {
+            padding: 10px;
+            display: flex;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid rgba(0,0,0,0.2);
+            border-radius: 20px;
+            outline: none;
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .chat-input-area button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        /* Ajustes VLibras */
+        .vlibras-active {
+            z-index: 100000 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Turistando pelo SP</span>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Alternar Tema">
+            <i id="theme-icon" class="fa-solid fa-moon"></i>
+        </button>
+    </header>
+
+    <main>
+        <div>
+            <div id="flipbook-container">
+                <div id="my-flipbook">
+                    
+                    <div class="page capa">
+                        <i class="fa-solid fa-compass-drafting" style="font-size: 60px; margin-bottom: 15px;"></i>
+                        <h1>Turistando<br>pelo SP</h1>
+                        <p>Descubra a história, os encantos e as aventuras no coração do Brasil.</p>
+                        <p style="font-size: 11px; margin-top: 30px; opacity: 0.9; font-weight: bold;">Arraste para ler</p>
+                    </div>
+
+                    <div class="page">
+                        <h2>História de São Paulo</h2>
+                        <img src="./img/img_sao paulo 1.jpg" alt="Centro Histórico de São Paulo" class="book-img">
+                        <p>
+                            A história de São Paulo começou em 25 de janeiro de 1554, com a fundação do Colégio dos Jesuítas por padres como Manuel da Nóbrega e José de Anchieta. Inicialmente, era um pequeno vilarejo no topo de uma colina.
+                        </p>
+                        <p>
+                            Com o ciclo do café e a chegada de imigrantes de todo o mundo no século XIX, a vila se transformou rapidamente na locomotiva econômica do Brasil.
+                        </p>
+                    </div>
+
+                    <div class="page">
+                        <h2>Pontos Turísticos</h2>
+                        <img src="./img/São Paulo, Brazil.jpg" alt="Ponte Estaiada São Paulo" class="book-img">
+                        <div class="grid-turismo">
+                            <div class="ponto-card">
+                                <h4>Avenida Paulista</h4>
+                                <p style="font-size: 10px; margin: 0;">O coração financeiro e cultural do estado paulista.</p>
+                            </div>
+                            <div class="ponto-card">
+                                <h4>Parque Ibirapuera</h4>
+                                <p style="font-size: 10px; margin: 0;">O principal pulmão verde e lazer urbano da cidade.</p>
+                            </div>
+                            <div class="ponto-card">
+                                <h4>MASP</h4>
+                                <p style="font-size: 10px; margin: 0;">Famoso mundialmente por sua arquitetura de vão livre.</p>
+                            </div>
+                            <div class="ponto-card">
+                                <h4>Beco do Batman</h4>
+                                <p style="font-size: 10px; margin: 0;">Vila Madalena: galeria de grafite a céu aberto.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page">
+                        <h2>Quem Somos</h2>
+                        <div class="perfil-container">
+                            <img src="./img/img_pessoal.enc" alt="Jullia Magalhães" class="perfil-img">
+                            <div class="perfil-badge">Jullia Magalhães</div>
+                            <p>
+                                Olá! Meu nome é <strong>Jullia Magalhães</strong>. Tenho 16 anos, sou estudante de uma escola de tempo integral e atualmente faço curso técnico voltado para a área de Tecnologia da Informação (TI). Sou fascinada por desenvolvimento web e inovação!
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="nav-controls">
+                <button class="nav-btn" onclick="goPrev()"><i class="fa-solid fa-arrow-left"></i> Anterior</button>
+                <button class="nav-btn" onclick="goNext()">Próxima <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </div>
+    </main>
+
+    <div id="chatbot-widget">
+        <div id="chat-circle" onclick="toggleChat()">
+            <i class="fa-solid fa-comments"></i>
+        </div>
+        <div id="chat-window">
+            <div class="chat-header">
+                <span>Guia Virtual SP</span>
+                <div class="voice-selectors">
+                    <button class="voice-btn active" id="voice-f" onclick="setVoice('female')">Fem</button>
+                    <button class="voice-btn" id="voice-m" onclick="setVoice('male')">Masc</button>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-box">
+                </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Digite aqui..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="social-icons">
+            <a href="https://facebook.com" target="_blank" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+            <a href="https://instagram.com" target="_blank" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://tiktok.com" target="_blank" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        </div>
+        <div class="signature">Feito por Jullia Magalhães</div>
+    </footer>
+
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+            <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+        new window.VLibras.Widget('https://vlibras.gov.br/app');
+    </script>
+
+    <script>
+        // Inicialização do Flipbook (Turn.js)
+        $(document).ready(function() {
+            $('#my-flipbook').turn({
+                width: 800,
+                height: 500,
+                autoCenter: true,
+                duration: 1000,
+                gradients: true,
+                elevation: 50
+            });
+        });
+
+        function goPrev() {
+            $('#my-flipbook').turn('previous');
+        }
+
+        function goNext() {
+            $('#my-flipbook').turn('next');
+        }
+
+        // Alternância de Temas (Claro / Escuro)
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.className = 'fa-solid fa-moon';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'fa-solid fa-sun';
+            }
+        }
+
+        /* --- SISTEMA DO CHATBOT --- */
+        let chatState = "start"; // start -> waiting_name -> menu_options
+        let userName = "";
+        let selectedVoice = "female"; // default
+
+        function toggleChat() {
+            const chatWin = document.getElementById('chat-window');
+            if (chatWin.style.display === 'none' || chatWin.style.display === '') {
+                chatWin.style.display = 'flex';
+                if(chatState === "start") {
+                    startChat();
+                }
+            } else {
+                chatWin.style.display = 'none';
+            }
+        }
+
+        function setVoice(gender) {
+            selectedVoice = gender;
+            document.getElementById('voice-f').classList.toggle('active', gender === 'female');
+            document.getElementById('voice-m').classList.toggle('active', gender === 'male');
+        }
+
+        // Síntese de Voz (TTS)
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                // Cancela falas anteriores para não encavalar
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'pt-BR';
+                
+                const voices = window.speechSynthesis.getVoices();
+                
+                let voice = null;
+                if(selectedVoice === 'female') {
+                    // Tenta encontrar vozes brasileiras femininas com nomes conhecidos
+                    voice = voices.find(v => v.lang.includes('PT') && (v.name.includes('Maria') || v.name.includes('Helena') || v.name.includes('Google') || v.name.includes('Zira') || v.name.toLowerCase().includes('female') || v.name.includes('Francisca')));
+                } else {
+                    // Tenta encontrar vozes brasileiras masculinas
+                    voice = voices.find(v => v.lang.includes('PT') && (v.name.includes('Daniel') || v.name.includes('Antonio') || v.name.includes('Google') || v.name.toLowerCase().includes('male') || v.name.includes('Ricardo')));
+                }
+                
+                if(voice) {
+                    utterance.voice = voice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Garante o carregamento prévio da lista de vozes do navegador
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = function() {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        function appendMessage(text, sender) {
+            const chatBox = document.getElementById('chat-box');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `msg ${sender}`;
+            msgDiv.innerHTML = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function startChat() {
+            chatState = "waiting_name";
+            const greeting = "Olá, seja bem-vindo! Qual o seu nome?";
+            appendMessage(greeting, "bot");
+            speak(greeting);
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            appendMessage(text, "user");
+            input.value = "";
+
+            setTimeout(() => {
+                processBotResponse(text);
+            }, 800);
+        }
+
+        function processBotResponse(inputText) {
+            if (chatState === "waiting_name") {
+                userName = inputText;
+                chatState = "menu_options";
+                const response = `Olá, ${userName}! O que você deseja?<br><br>
+                1 - Menu Produtos<br>
+                2 - Fazer Pedido<br>
+                3 - Enviar Email<br>
+                4 - Falar com um Humano<br>
+                5 - Sair`;
+                
+                appendMessage(response, "bot");
+                speak(`Olá, ${userName}! O que você deseja? 1 - Menu Produtos, 2 - Fazer Pedido, 3 - Enviar Email, 4 - Falar com um Humano ou 5 - Sair`);
+                
+            } else if (chatState === "menu_options") {
+                let response = "";
+                switch (inputText.trim()) {
+                    case "1":
+                        response = "Você selecionou: 1 - Menu Produtos. Nossos roteiros e produtos turísticos estão disponíveis para sua escolha!";
+                        break;
+                    case "2":
+                        response = "Você selecionou: 2 - Fazer Pedido. Para agendar os seus pacotes ou roteiros, entre em contato conosco.";
+                        break;
+                    case "3":
+                        response = "Você selecionou: 3 - Enviar Email. Envie suas sugestões para o nosso contato profissional.";
+                        break;
+                    case "4":
+                        response = "Você selecionou: 4 - Falar com um Humano. Redirecionando seu atendimento.";
+                        break;
+                    case "5":
+                        response = "Você selecionou: 5 - Sair. Muito obrigado pelo seu contato! Volte sempre ao nosso blog.";
+                        chatState = "start";
+                        break;
+                    default:
+                        response = "Opção inválida. Digite um número de 1 a 5 para prosseguir.";
+                }
+                appendMessage(response, "bot");
+                speak(response);
+            }
+        }
+    </script>
+</body>
+</html>
